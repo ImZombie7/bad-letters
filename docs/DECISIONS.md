@@ -6,7 +6,7 @@ This document records project decisions for **bad-letters**. Decisions are added
 
 | Milestone | Scope | Status |
 |---|---|---|
-| M0 | Project skeleton: server/client directories, dependencies, and entry points | Planned |
+| M0 | Project skeleton: server/client directories, dependencies, and entry points | Complete (locally verified by project owner) |
 | M1 | Server: accept WebSocket connections and track connected clients | Planned |
 | M2 | Client: connect to the server and communicate through the protocol | Planned |
 | M3 | Membership: implement join, leave, and disconnect notifications | Planned |
