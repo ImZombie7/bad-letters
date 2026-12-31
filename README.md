@@ -1,6 +1,9 @@
-Architecture & Core Plan
+bad-letters
 
 A lightweight, zero-bloat, text-only chat platform built to run natively on bare TTY with full keyboard-only TUI controls.
+
+Architecture & Core Plan
+
 
 1. Server Architecture
 
@@ -20,3 +23,10 @@ A lightweight, zero-bloat, text-only chat platform built to run natively on bare
 • Per-Session Connection: Joining a server requires entering the server address and server password every time (no saved server auto-logins).
 • End-to-End Encryption (E2EE): All network packets and stored messages are encrypted end-to-end using keys derived from the room/server password.
 • Room-Scoped Identity: On first connection to a server, the user selects a permanent Display Name. The server binds that permanent Display Name to the client's immutable UUID to prevent impersonation without collecting emails, phone numbers, or cross-server metadata.
+
+Roadmap
+
+• [ ] Define wire protocol & packet framing format
+• [ ] Implement key derivation & AES-256-GCM encryption layer
+• [ ] Build single-config server with encrypted message storage
+• [ ] Build bare-TTY client with local hash gatekeeper & TUI controls
