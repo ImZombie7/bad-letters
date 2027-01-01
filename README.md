@@ -1,32 +1,54 @@
 bad-letters
 
-A lightweight, zero-bloat, text-only chat platform built to run natively on bare TTY with full keyboard-only TUI controls.
+A lightweight, text-only chat system built to run natively on bare Linux TTYs with keyboard-only TUI controls.
+Note: Experimental side project under active development. Not independently audited.
 
-Architecture & Core Plan
+Architecture & Core Design
 
 
-1. Server Architecture
+1. Server (server/ — Go)
 
-• Self-Hostable & Single-Config: The entire server runs from a single configuration file.
-• Startup Auth: Starting the server instance requires admin authentication.
-• Single-Channel Focus: Strictly text-only, single-room communication with zero multi-channel or media bloat.
-• Encrypted Storage: Messages are stored server-side as AES-256 encrypted blobs—the server never holds plaintext chat history.
+• Single-Config Self-Hosting: Runs from a single config.json file with zero external database dependencies.
 
-2. Client & Local Security
+• Startup Lock: Prompts for an admin password before binding the network port.
 
-• Bare-TTY TUI: Built purely for terminal environments with 100% keyboard-driven navigation.
-• Local Gatekeeper Auth: Opening the client immediately prompts for a local username and password, verified against a locally stored cryptographic hash (no central login servers).
-• Immutable Client UUID: On first launch, the client automatically generates a permanent, unchangeable UUID stored locally alongside the user's profile.
+• Single-Room Text Focus: Strictly text-only communication in one shared channel—no media, voice, or multi-server bloat.
 
-3. Connection, Identity & Encryption Flow
 
-• Per-Session Connection: Joining a server requires entering the server address and server password every time (no saved server auto-logins).
-• End-to-End Encryption (E2EE): All network packets and stored messages are encrypted end-to-end using keys derived from the room/server password.
-• Room-Scoped Identity: On first connection to a server, the user selects a permanent Display Name. The server binds that permanent Display Name to the client's immutable UUID to prevent impersonation without collecting emails, phone numbers, or cross-server metadata.
+• Zero-Knowledge Encrypted Storage: Clients encrypt messages with AES-256-GCM before sending. The server stores raw ciphertext blobs in an append-only history.db and never holds decryption keys or plaintext.
 
-Roadmap
+2. Client & Local Security (core/ — C & client/ — Rust)
 
-• [ ] Define wire protocol & packet framing format
-• [ ] Implement key derivation & AES-256-GCM encryption layer
-• [ ] Build single-config server with encrypted message storage
-• [ ] Build bare-TTY client with local hash gatekeeper & TUI controls
+• Bare-TTY TUI: Built for raw Linux virtual consoles (TERM=linux) and SSH using pure ASCII/basic box drawing and full keyboard navigation.
+
+• Local Gatekeeper: Unlocks locally on startup via a username and password checked against an Argon2id hash stored in ~/.config/bad-letters/profile.json (0600 permissions).
+
+• Immutable Client ID: Generates a permanent local UUIDv4 on first launch to anchor identity without central login servers.
+
+3. Session, Identity & Encryption Flow
+
+• No Saved Server Logins: Requires entering the server address and room password on every session.
+
+• Dual Key Derivation (Argon2id): Derives two separate keys in memory from the room password using server-provided salts—an authentication hash sent to join, and a local encryption key that never leaves the client.
+
+• Room-Scoped Display Names: Binds a chosen Display Name permanently to your client UUID on first join to stop impersonation without collecting emails, phone numbers, or cross-server tracking.
+
+Project Roadmap
+
+• [ ] Phase 0: Protocol specification (PROTOCOL.md) and repo scaffolding
+
+• [ ] Phase 1: C POSIX TCP socket & binary packet framing engine (libbadcore.a)
+
+• [ ] Phase 2: Go single-config server with append-only encrypted history.db
+
+• [ ] Phase 3: Rust FFI bridge, local profile gatekeeper, and Argon2id + AES-256-GCM pipeline
+
+• [ ] Phase 4: Bare-TTY keyboard-only ratatui interface
+
+• [ ] Phase 5: Security edge-case audit and v0.1.0 release
+
+See `ROADMAP.md` for the full technical breakdown.
+
+License
+
+Licensed under AGPL-3.0.
